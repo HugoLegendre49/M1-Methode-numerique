@@ -1,0 +1,39 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+T= 10
+h1 = 0.1
+h2 = 0.01
+
+
+def euler_explicit(f,T,u0,n,verbose=False):
+    t= np.linspace(0,T,n)
+    uj = [u0]
+    for i in range(n-1):
+        uj.append(uj[i]+(t[i+1]-t[i])*f(t[i],uj[i]))
+    return uj,t
+
+def f(t,x):
+    return np.sin(t)-x
+
+def g(t):
+    return 1/2*(np.sin(t)-np.cos(t)+3*np.exp(-t))
+
+def affichage(T,h1,h2,n=100):
+    Ufh1 = euler_explicit(f, T, 1,T/h1 )
+    Ufh2 = euler_explicit(f, T, 1, t/h2)
+    t= np.linspace(0,T,n)
+    Ug = []
+    for i in range(n):
+        Ug.append(g(t[i]))
+    plt.plot(Ufh1[1], Ufh1[0])
+    plt.plot(Ufh2[1], Ufh2[0])
+    plt.plot(t,Ug)
+    plt.show()
+
+def erreur(us,ts,g):
+    valeur_g = g(ts)
+    h = ts[1]-ts[0]
+    return h*np.linalg.norm(us-valeur_g)
+
+print(erreur(euler_explicit(f,T,1,T/h1)[0],euler_explicit(f,T,1,T/h1)[1],g))

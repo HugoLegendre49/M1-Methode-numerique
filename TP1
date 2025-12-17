@@ -1,0 +1,93 @@
+import numpy as np 
+import scipy.integrate as spi 
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
+
+#exercice 1:
+
+def f(x,t):
+    return t+x**2 - 0.5*x**3
+
+x0= 2
+T= np.linspace(0,10,101)
+x = spi.odeint(f,x0,T)
+plt.plot(T,x)
+plt.show()
+
+#exercice 2:
+g = 9.81 # gravité
+L = 1 #longoeur du pendule
+omega0 = np.pi/3 # angle initiale
+m = 1 # masse du pendule
+k = 0.5 # coefficient de frottement
+T = 20 # temps total
+N= 500 #nombres de points
+
+debug = False
+
+t= np.linspace(0,T,N)
+w = np.sqrt(g/L)
+y0 = np.array([omega0,0])
+
+def E(omega):
+    return 0.5*omega**2 +0.5*w*omega**2
+
+def f2(y,t):
+    df1 = y[1]
+    df2 = -k/(m*L**2)*y[1]- (g/L)*np.sin(y[0])
+    return np.array([df1,df2])
+
+def jacobian(y,t):
+    return np.array([ [0,1], [-(g/L)*np.cos(y[0]), -k/(m*L**2)]])
+
+
+x,infos=spi.odeint(f2,y0,t,Dfun=jacobian, mxstep=1000, full_output=True)
+theta = x[:,0]
+
+x_pendule = L*np.sin(theta)
+y_pendule = -L*np.cos(theta)
+
+figure, ax = plt.subplots(figsize=(5,5))
+ax.set_xlim(-L-1.2,L+1.2)
+ax.set_ylim(-L-1.2,L+1.2)
+ax.set_aspect('equal')
+ax.grid()
+line, = ax.plot([],[],'o-', lw=2)
+
+def update(frame):
+    thisx = [0, x_pendule[frame]]
+    thisy = [0, y_pendule[frame]]
+    line.set_data(thisx,thisy)
+    return line,
+
+ani = animation.FuncAnimation(figure, update, frames=range(len(t)), interval=1000*T/len(t), blit=True)
+plt.show()
+
+print("nombre de détapes : ",infos['nst'][-1])
+print("nombre d'évaluations de F : ",infos['nfe'][-1])
+print("nombre d'évaluation de la jacobienne :", infos['nje'][-1])
+print("derniere pas interne utilise par le solveur : ", infos['hu'][-1])
+
+plt.plot(t,x[:,0], label="angle")
+plt.plot(t,x[:,1], label="vitesse de l'angle")
+plt.plot(t,E(x[:,0]), label = "énergie")
+plt.legend()
+plt.show()
+
+k = 0 
+
+x2,infos=spi.odeint(f2,y0,t,Dfun=jacobian, mxstep=1000, full_output=True)
+plt.plot(t,x2[:,0], label="angle")
+plt.plot(t,x2[:,1], label="vitesse de l'angle")
+plt.plot(t,E(x2[:,0]), label = "énergie")
+plt.legend()
+plt.show()
+
+plt.plot(x[:,0],x[:,1])
+
+x00 = [[-1,2],[1,0],[2,0],[3,0],[9,-2],[9,-3]]
+
+for y0 in x00:
+    x,infos=spi.odeint(f2,y0,t,Dfun=jacobian, mxstep=1000, full_output=True)
+    plt.plot(x[:,0],x[:,1])
+plt.show()
